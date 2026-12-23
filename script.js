@@ -21,7 +21,11 @@ function updateActiveNavigation() {
 
   let activeIndex = 0;
   navigationItems.forEach(({ section }, index) => {
-    if (section.getBoundingClientRect().top <= offset) {
+    const bounds = section.getBoundingClientRect();
+    const nested = navigationItems.some(({ section: parent }) =>
+      parent !== section && parent.contains(section)
+    );
+    if (bounds.top <= offset && (!nested || bounds.bottom > offset)) {
       activeIndex = index;
     }
   });
@@ -70,6 +74,9 @@ window.addEventListener("scroll", scheduleLayoutUpdate, { passive: true });
 ["resize", "hashchange", "load", "pageshow"].forEach(event => {
   window.addEventListener(event, scheduleLayoutUpdate);
 });
+
+// The native news archive can change the document height.
+document.querySelector(".news-archive")?.addEventListener("toggle", scheduleLayoutUpdate);
 
 // Shared visibility control
 function setVisibility(elements, isVisible) {

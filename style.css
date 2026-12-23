@@ -137,7 +137,7 @@ img.grayscale:hover { filter: grayscale(0%); }
 }
 
 .group-leader {
-  margin-top: 3px;
+  margin-top: 5px;
   font-size: 21px;
   line-height: 26px;
   font-weight: 600;
@@ -145,6 +145,8 @@ img.grayscale:hover { filter: grayscale(0%); }
 }
 
 .group-affiliation {
+  margin-top: 5px;
+  margin-bottom: 5px;
   font-size: 16px;
   line-height: 21px;
   font-weight: 300;
@@ -227,6 +229,54 @@ img.grayscale:hover { filter: grayscale(0%); }
 .threetab { grid-template-columns: repeat(3, minmax(0, 1fr)); text-align: center; }
 
 .threetab img { height: auto; }
+
+/* News */
+
+.news-content {
+  width: calc(100% - 30px);
+  max-width: var(--grid-width);
+  margin: 0 auto;
+}
+
+.news-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.news-item {
+  display: grid;
+  grid-template-columns: 70px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 12px;
+  padding: 7px 10px;
+}
+
+.news-item:first-child {
+  padding-top: 2px;
+}
+
+.news-item:nth-child(even) { background-color: var(--stripe-color); }
+
+.news-item time {
+  color: #777;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.news-item a { text-decoration: underline; text-underline-offset: 2px; }
+
+.news-archive { margin: 8px 10px 0; }
+
+.news-archive summary {
+  width: fit-content;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.news-archive .news-list {
+  margin: 6px -10px 0;
+}
 
 /* Personal information, appointments and group members */
 
@@ -496,6 +546,12 @@ li.group-end { margin-bottom: 0.35em; }
   }
 
   .support-logos img { margin: 0; }
+
+  .news-content { width: 100%; }
+
+  .news-item { grid-template-columns: 76px minmax(0, 1fr); gap: 8px; }
+
+  .news-archive summary { padding-block: 10px; }
 
   .info-section,
   .info-group-layout { margin-inline: 0; }
