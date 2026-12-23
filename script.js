@@ -1,243 +1,153 @@
 "use strict";
 
-const navigationLinks = [
-    ...document.querySelectorAll("#navigation .btn")
-  ];
-
-  const navigationSections = navigationLinks.map(link => {
+// Navigation and scroll progress
+const pageHeader = document.querySelector(".header");
+const scrollProgress = document.getElementById("scroll-progress");
+const navigationItems = [...document.querySelectorAll("#navigation .btn")]
+  .map(link => {
     const target = link.getAttribute("href");
-    return document.querySelector(target === "#" ? "#nav-info" : target);
+    const id = target === "#" ? "nav-info" : target.slice(1);
+    return { link, section: document.getElementById(id) };
+  })
+  .filter(item => item.section);
+
+function updateActiveNavigation() {
+  if (!pageHeader || navigationItems.length === 0) return;
+
+  const fixedHeader = getComputedStyle(pageHeader).position === "fixed";
+  const offset = fixedHeader
+    ? pageHeader.getBoundingClientRect().bottom + 20
+    : 16;
+
+  let activeIndex = 0;
+  navigationItems.forEach(({ section }, index) => {
+    if (section.getBoundingClientRect().top <= offset) {
+      activeIndex = index;
+    }
   });
 
-  function updateActiveNavigation() {
-    const pageHeader = document.querySelector(".header");
-    const fixedHeader = getComputedStyle(pageHeader).position === "fixed";
-    const offset = fixedHeader
-      ? pageHeader.getBoundingClientRect().bottom + 20
-      : 16;
-
-    let activeIndex = 0;
-
-    navigationSections.forEach((section, index) => {
-      if (section.getBoundingClientRect().top <= offset) {
-        activeIndex = index;
-      }
-    });
-
-    navigationLinks.forEach((link, index) => {
-      const active = index === activeIndex;
-      link.classList.toggle("active", active);
-
-      if (active) {
-        link.setAttribute("aria-current", "location");
-      } else {
-        link.removeAttribute("aria-current");
-      }
-    });
-  }
-
-  let navigationUpdatePending = false;
-
-  function scheduleNavigationUpdate() {
-    if (navigationUpdatePending) return;
-
-    navigationUpdatePending = true;
-    requestAnimationFrame(() => {
-      updateActiveNavigation();
-      navigationUpdatePending = false;
-    });
-  }
-
-  window.addEventListener("scroll", scheduleNavigationUpdate, {
-    passive: true
-  });
-  window.addEventListener("resize", scheduleNavigationUpdate);
-  window.addEventListener("hashchange", scheduleNavigationUpdate);
-  window.addEventListener("load", scheduleNavigationUpdate);
-  window.addEventListener("pageshow", scheduleNavigationUpdate);
-
-  updateActiveNavigation();
-
-const scrollProgress = document.getElementById('scroll-progress');
-  function updateScrollProgress() {
-    const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-    const scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
-    const progress = height > 0 ? (scrollTop / height) * 100 : 0;
-    scrollProgress.style.width = `${progress}%`;
-  }
-  window.addEventListener('scroll', updateScrollProgress);
-  window.addEventListener('resize', updateScrollProgress);
-  window.addEventListener('load', updateScrollProgress);
-
-var vall = document.getElementsByClassName("allpub");
-  var vnawa2019 = document.getElementsByClassName("nawa2019");
-  var vncn2020 = document.getElementsByClassName("ncn2020");
-  var vncn2024 = document.getElementsByClassName("ncn2024");
-  var vjsps2026 = document.getElementsByClassName("jsps2026");
-  var vncn2026 = document.getElementsByClassName("ncn2026");
-  var vheadallpub = document.getElementsByClassName("headallpub");
-  var vheadnawa2019 = document.getElementsByClassName("headnawa2019");
-  var vheadncn2020 = document.getElementsByClassName("headncn2020");
-  var vheadncn2024 = document.getElementsByClassName("headncn2024");
-  var vheadjsps2026= document.getElementsByClassName("headjsps2026");
-  var vheadncn2026 = document.getElementsByClassName("headncn2026");
-  function hideTag(tagName) {
-   for(let i=0;i<tagName.length;i++){
-    tagName[i].style.display = 'none'
-   } 
-  }
-  function showTag(tagName) {
-   for(let i=0;i<tagName.length;i++){
-    tagName[i].style.display = 'block'
-   } 
-  }
-  function allpub() {
-   showTag(vncn2026)
-   showTag(vjsps2026)
-   showTag(vncn2024)
-   showTag(vncn2020)
-   showTag(vnawa2019)
-   showTag(vall)
-
-   hideTag(vheadncn2026)
-   hideTag(vheadjsps2026)
-   hideTag(vheadncn2024)
-   hideTag(vheadncn2020)
-   hideTag(vheadnawa2019)
-   showTag(vheadallpub)
-   updateScrollProgress();
-  }
-  function nawa2019() {
-   hideTag(vall)
-   hideTag(vncn2026)
-   hideTag(vjsps2026)
-   hideTag(vncn2024)
-   hideTag(vncn2020)
-   showTag(vnawa2019)
-
-   hideTag(vheadallpub)
-   hideTag(vheadncn2026)
-   hideTag(vheadjsps2026)
-   hideTag(vheadncn2024)
-   hideTag(vheadncn2020)
-   showTag(vheadnawa2019)
-   updateScrollProgress();
-  }
-  function ncn2020() {
-   hideTag(vall)
-   hideTag(vncn2026)
-   hideTag(vjsps2026)
-   hideTag(vncn2024)
-   hideTag(vnawa2019)
-   showTag(vncn2020)
-
-   hideTag(vheadallpub)
-   hideTag(vheadncn2026)
-   hideTag(vheadjsps2026)
-   hideTag(vheadncn2024)
-   hideTag(vheadnawa2019)
-   showTag(vheadncn2020)
-   updateScrollProgress();
-  }
-  function ncn2024() {
-   hideTag(vall)
-   hideTag(vncn2026)
-   hideTag(vjsps2026)
-   hideTag(vncn2020)
-   hideTag(vnawa2019)
-   showTag(vncn2024)
-
-   hideTag(vheadallpub)
-   hideTag(vheadncn2026)
-   hideTag(vheadjsps2026)
-   hideTag(vheadncn2020)
-   hideTag(vheadnawa2019)
-   showTag(vheadncn2024)
-   updateScrollProgress();
-  }
-  function jsps2026() {
-   hideTag(vall)
-   hideTag(vncn2026)
-   hideTag(vncn2024)
-   hideTag(vncn2020)
-   hideTag(vnawa2019)
-   showTag(vjsps2026)
-
-   hideTag(vheadallpub)
-   hideTag(vheadncn2026)
-   hideTag(vheadncn2024)
-   hideTag(vheadncn2020)
-   hideTag(vheadnawa2019)
-   showTag(vheadjsps2026)
-   updateScrollProgress();
-  }
-  function ncn2026() {
-   hideTag(vall)
-   hideTag(vjsps2026)
-   hideTag(vncn2024)
-   hideTag(vncn2020)
-   hideTag(vnawa2019)
-   showTag(vncn2026)
-
-   hideTag(vheadallpub)
-   hideTag(vheadjsps2026)
-   hideTag(vheadncn2024)
-   hideTag(vheadncn2020)
-   hideTag(vheadnawa2019)
-   showTag(vheadncn2026)
-   updateScrollProgress();
-  }
-
-function showhidebut(){
-  var status = document.getElementById('pastlist').style.display;
-  if(status == 'none'){
-   document.getElementById('pastlist').style.display = 'block';
-  }else{
-   document.getElementById('pastlist').style.display = 'none';
-  }
-  document.querySelector('.past-toggle').setAttribute('aria-expanded', document.getElementById('pastlist').style.display !== 'none');
-  updateScrollProgress();
- }
-
-// Alternate backgrounds across visible publications only.
-function updatePublicationStriping() {
-  const publications = document.querySelectorAll(
-    "#nav-publications > p:is(.allpub, .nawa2019, .ncn2020, .ncn2024, .jsps2026, .ncn2026)"
-  );
-
-  let visibleIndex = 0;
-  publications.forEach(publication => {
-    if (getComputedStyle(publication).display === "none") return;
-
-    publication.style.backgroundColor =
-      visibleIndex % 2 === 0 ? "#ffffff" : "#f5f5f5";
-    visibleIndex++;
+  navigationItems.forEach(({ link }, index) => {
+    const active = index === activeIndex;
+    link.classList.toggle("active", active);
+    if (active) {
+      link.setAttribute("aria-current", "location");
+    } else {
+      link.removeAttribute("aria-current");
+    }
   });
 }
 
-// Bind controls after parsing the document (the script uses defer).
-const publicationFilters = {
-  all: allpub,
-  ncn2026,
-  jsps2026,
-  ncn2024,
-  ncn2020,
-  nawa2019
-};
+function updateScrollProgress() {
+  if (!scrollProgress) return;
 
-document.querySelectorAll("[data-publication-filter]").forEach(link => {
+  const scroller = document.scrollingElement || document.documentElement;
+  const scrollHeight = scroller.scrollHeight - scroller.clientHeight;
+  const progress = scrollHeight > 0
+    ? Math.max(0, Math.min(100, scroller.scrollTop / scrollHeight * 100))
+    : 0;
+
+  scrollProgress.style.width = `${progress}%`;
+}
+
+function updateLayout() {
+  updateActiveNavigation();
+  updateScrollProgress();
+}
+
+// Coalesce scroll, resize and visibility changes into a single frame.
+let layoutUpdatePending = false;
+function scheduleLayoutUpdate() {
+  if (layoutUpdatePending) return;
+
+  layoutUpdatePending = true;
+  requestAnimationFrame(() => {
+    layoutUpdatePending = false;
+    updateLayout();
+  });
+}
+
+window.addEventListener("scroll", scheduleLayoutUpdate, { passive: true });
+["resize", "hashchange", "load", "pageshow"].forEach(event => {
+  window.addEventListener(event, scheduleLayoutUpdate);
+});
+
+// Shared visibility control
+function setVisibility(elements, isVisible) {
+  elements.forEach(element => {
+    element.hidden = !isVisible(element);
+  });
+}
+
+function bindDisclosure(buttonSelector, targetSelector, labels) {
+  const button = document.querySelector(buttonSelector);
+  const elements = document.querySelectorAll(targetSelector);
+  if (!button || elements.length === 0) return;
+
+  button.addEventListener("click", () => {
+    const expanded = button.getAttribute("aria-expanded") !== "true";
+    setVisibility(elements, () => expanded);
+    button.setAttribute("aria-expanded", expanded);
+
+    if (labels) {
+      button.textContent = expanded ? labels.expanded : labels.collapsed;
+    }
+
+    scheduleLayoutUpdate();
+  });
+}
+
+bindDisclosure(".appointments-toggle", ".appointment-details", {
+  expanded: "(show less)",
+  collapsed: "(show more)"
+});
+bindDisclosure(".past-toggle", "#pastlist");
+
+// Publication filtering and alternating row backgrounds
+const publicationLinks = document.querySelectorAll("[data-publication-filter]");
+const grantCategories = [...new Set(
+  Array.from(publicationLinks, link => link.dataset.publicationFilter)
+)].filter(category => category !== "all");
+
+const publicationCategories = ["allpub", ...grantCategories];
+const publications = document.querySelectorAll(
+  "#nav-publications > p:is(" +
+  publicationCategories.map(category => "." + category).join(", ") +
+  ")"
+);
+const publicationHeadings = document.querySelectorAll(
+  "#nav-publications > p:is(" +
+  publicationCategories.map(category => ".head" + category).join(", ") +
+  ")"
+);
+
+function updatePublicationStriping() {
+  let visibleIndex = 0;
+  publications.forEach(publication => {
+    const striped = !publication.hidden && visibleIndex++ % 2 !== 0;
+    publication.classList.toggle("publication-striped", striped);
+  });
+}
+
+function filterPublications(category) {
+  const showAll = category === "all";
+  const headingClass = "head" + (showAll ? "allpub" : category);
+
+  setVisibility(publications, publication =>
+    showAll || publication.classList.contains(category)
+  );
+  setVisibility(publicationHeadings, heading =>
+    heading.classList.contains(headingClass)
+  );
+
+  updatePublicationStriping();
+  scheduleLayoutUpdate();
+}
+
+publicationLinks.forEach(link => {
   link.addEventListener("click", () => {
-    publicationFilters[link.dataset.publicationFilter]();
-    updatePublicationStriping();
-    scheduleNavigationUpdate();
+    filterPublications(link.dataset.publicationFilter);
   });
 });
 
-document.querySelector(".past-toggle").addEventListener("click", () => {
-  showhidebut();
-  scheduleNavigationUpdate();
-});
-
-updateScrollProgress();
-
 updatePublicationStriping();
+updateLayout();
