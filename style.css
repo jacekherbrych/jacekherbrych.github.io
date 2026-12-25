@@ -38,18 +38,24 @@ img.grayscale:hover { filter: grayscale(0%); }
 :target { scroll-margin-top: calc(var(--header-height) + var(--header-fade) - 25px); }
 
 .section-title {
-  position: relative;
   margin: 1em 5px;
   padding-inline-start: 0.5em;
   color: #000;
   font-size: 18px;
   font-weight: 500;
   letter-spacing: 2px;
-  text-align: left;
   border-bottom: 2px solid #444;
 }
 
 .info-title { margin-top: 20px; }
+
+/* Decorative bullets */
+
+.section-title::before { content: "\25E6  "; }
+
+.bullet::before { content: "\26AC  "; font-weight: 300; }
+
+.bullet-indent::before { content: "\2003\26AC  "; }
 
 /* Fixed header, group identity, navigation and progress */
 
@@ -65,7 +71,6 @@ img.grayscale:hover { filter: grayscale(0%); }
 
 .headerbackground {
   z-index: 998;
-  width: 100%;
   pointer-events: none;
 }
 
@@ -76,7 +81,6 @@ img.grayscale:hover { filter: grayscale(0%); }
   width: calc(100% - 16px);
   max-width: var(--page-width);
   margin-inline: auto;
-  color: #fff;
 }
 
 .headerbackground::after,
@@ -98,14 +102,12 @@ img.grayscale:hover { filter: grayscale(0%); }
   grid-template-columns: minmax(0, 1fr) max-content;
   margin-top: 20px;
   margin-bottom: 3px;
-  text-shadow: 2px 2px 4px #aaa;
 }
 
 .header-identity {
   min-width: 0;
   margin-left: 20px;
   color: #000;
-  text-shadow: none;
 }
 
 .group-brand {
@@ -119,13 +121,9 @@ img.grayscale:hover { filter: grayscale(0%); }
   margin: 0;
   font-size: 21px;
   line-height: 29px;
-  font-weight: 700;
   letter-spacing: 1px;
-  text-align: left;
   text-shadow: 1px 1px 2px #aaa;
 }
-
-.group-title span { font-size: 24px; font-weight: 300; }
 
 .group-subtitle {
   font-size: 10px;
@@ -149,12 +147,11 @@ img.grayscale:hover { filter: grayscale(0%); }
   margin-bottom: 5px;
   font-size: 16px;
   line-height: 21px;
-  font-weight: 300;
   text-shadow: 1px 1px 2px #aaa;
 }
 
 .header-logos,
-.funding-logos { margin-left: auto; margin-right: 0; }
+.funding-logos { margin-left: auto; }
 
 .header-logos img {
   height: 65px;
@@ -164,7 +161,6 @@ img.grayscale:hover { filter: grayscale(0%); }
 
 .navigation {
   flex-shrink: 0;
-  width: auto;
   margin: 4px 0 0 25px;
   padding-bottom: 10px;
   color: #000;
@@ -174,6 +170,14 @@ img.grayscale:hover { filter: grayscale(0%); }
   word-spacing: 25px;
   letter-spacing: 2px;
   text-shadow: 2px 2px 4px #aaa;
+}
+
+.navigation a::before,
+.navigation::after {
+  content: "\25CF  ";
+  display: inline-block;
+  white-space: pre;
+  pointer-events: none;
 }
 
 .navigation .active {
@@ -193,7 +197,6 @@ img.grayscale:hover { filter: grayscale(0%); }
 /* Page sections and shared grids */
 
 .content {
-  width: 100%;
   max-width: var(--page-width);
   margin-top: calc(var(--header-height) + var(--header-fade));
   margin-inline: auto;
@@ -203,8 +206,6 @@ img.grayscale:hover { filter: grayscale(0%); }
 .research,
 .funding,
 .publications {
-  margin-top: 0;
-  margin-bottom: 0;
   border: 2px solid var(--main-color);
   background: var(--main-color);
 }
@@ -224,11 +225,26 @@ img.grayscale:hover { filter: grayscale(0%); }
 
 .twotabinfo { grid-template-columns: 175px minmax(0, 1fr); text-align: justify; }
 
+.twotabinfo + .twotabinfo { margin-top: 10px; }
+
 .twotab { grid-template-columns: minmax(0, 1fr) 275px; }
 
 .threetab { grid-template-columns: repeat(3, minmax(0, 1fr)); text-align: center; }
 
-.threetab img { height: auto; }
+/* Each item spans an image row and a caption row, so captions line up. */
+.threetab > * {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  align-items: center;
+  justify-items: center;
+  justify-self: center;
+  margin: 0;
+}
+
+.threetab a > figure { display: contents; }
+
+.threetab img { height: auto; margin-bottom: 5px; }
 
 /* News */
 
@@ -293,14 +309,12 @@ img.grayscale:hover { filter: grayscale(0%); }
 
 .info-section { margin: 1em 20px; text-align: left; }
 
-.info-section:has(.past-toggle) { margin-bottom: 0; }
-
 .info-address { margin-inline-start: 1em; font-style: normal; }
 
 .info-list {
   margin: 0.25em 0 0;
   padding-inline-start: 2em;
-  list-style-type: circle;
+  list-style-type: "\26AC\2002\2005"; /* same bullet as .bullet */
   text-align: left;
 }
 
@@ -323,7 +337,7 @@ li.group-end { margin-bottom: 0.35em; }
   cursor: pointer;
 }
 
-.past-toggle { font-weight: 500; min-height: 0; }
+.past-toggle { font-weight: 500; }
 
 .appointment-details:not([hidden]) {
   display: block;
@@ -369,8 +383,8 @@ li.group-end { margin-bottom: 0.35em; }
 
 .funding .twotab { margin-block: 10px; }
 
-.funding-alt,
-.publication-striped { background-color: var(--stripe-color); }
+.funding-list > .twotab:nth-child(even),
+.publication-list > li:nth-child(even of :not([hidden])) { background-color: var(--stripe-color); }
 
 .funding-link { font-weight: 500; }
 
@@ -384,7 +398,18 @@ li.group-end { margin-bottom: 0.35em; }
 
 /* Publications */
 
+.publication-list { margin: 0; padding: 0; list-style: none; }
+
+.publication-list > li { margin: 1em 20px; text-align: justify; }
+
 .publications img { height: 11px; }
+
+/* Separator between the journal and arXiv links */
+.publication-list a + a[href*="arxiv.org"]::before {
+  content: "\2003& \2003";
+  color: #444;
+  pointer-events: none;
+}
 
 .publication-divider {
   width: min(var(--grid-width), calc(100% - 1.5em - 20px));
@@ -407,7 +432,6 @@ li.group-end { margin-bottom: 0.35em; }
   align-items: center;
   justify-content: center;
   gap: 0.5em 2em;
-  width: 100%;
   height: 30px;
   background: var(--main-color);
   color: #000;
@@ -425,12 +449,12 @@ li.group-end { margin-bottom: 0.35em; }
   body {
     margin: 0;
     padding: 0 14px 14px;
-    font-size: 14px;
     line-height: 1.6;
     overflow-wrap: anywhere;
   }
 
-  p { margin-inline: 0; }
+  p,
+  .publication-list > li { margin-inline: 0; }
 
   :target { scroll-margin-top: 16px; }
 
@@ -448,10 +472,9 @@ li.group-end { margin-bottom: 0.35em; }
     display: block;
     width: 100%;
     height: auto;
-    padding-bottom: 0;
   }
 
-  .headertab { grid-template-columns: minmax(0, 1fr) 76px; gap: 12px; }
+  .headertab { gap: 12px; }
 
   .header-identity { margin-left: 0; }
 
@@ -460,9 +483,6 @@ li.group-end { margin-bottom: 0.35em; }
     align-items: center;
     gap: 8px;
   }
-
-  .header-logos,
-  .funding-logos { margin-left: 0; margin-right: auto; }
 
   .header-logos img {
     width: 34px;
@@ -479,19 +499,17 @@ li.group-end { margin-bottom: 0.35em; }
   .group-affiliation { font-size: 14px; line-height: 19px; }
 
   .navigation {
-    position: relative;
     display: flex;
-    flex-wrap: nowrap;
-    gap: 0;
     margin: 8px 0 0;
     padding-bottom: 0;
-    /* Hide decorative text bullets while retaining the link labels. */
-    font-size: 0;
     line-height: 2;
     word-spacing: normal;
     letter-spacing: 0;
     text-shadow: none;
   }
+
+  .navigation a::before,
+  .navigation::after { content: none; }
 
   .navigation a {
     display: inline-flex;
@@ -517,25 +535,20 @@ li.group-end { margin-bottom: 0.35em; }
 
   .twotabinfo > div,
   .twotab > div,
-  .threetab > div { min-width: 0; }
+  .threetab > * { min-width: 0; }
 
   .twotabinfo { grid-template-columns: 1fr; gap: 15px; }
 
   .twotabinfo > div:empty { display: none; }
   .twotabinfo > div:has(> img) { text-align: center; }
-  .twotabinfo + .twotabinfo { margin-top: 20px; }
 
   .twotab { grid-template-columns: minmax(0, 1fr) minmax(64px, 24%); gap: 12px; }
 
   .threetab { grid-template-columns: 1fr; gap: 12px; }
 
-  .threetab > :nth-child(1) { order: 1; }
-  .threetab > :nth-child(4) { order: 2; }
-  .threetab > :nth-child(2) { order: 3; }
-  .threetab > :nth-child(5) { order: 4; }
-  .threetab > :nth-child(3) { order: 5; }
-  .threetab > :nth-child(6) { order: 6; }
-  .threetab > :nth-child(n+4) { margin-bottom: 20px; }
+  .threetab > * { grid-row: auto; grid-template-rows: none; gap: 12px; }
+  .threetab > a { margin-bottom: 20px; }
+  .threetab img { margin-bottom: 6.4px; }
 
   .support-logos {
     display: flex;
@@ -558,7 +571,7 @@ li.group-end { margin-bottom: 0.35em; }
 
   .info-past { margin-inline: 1em 0; }
 
-  .headallpub > a {
+  .headallpub a {
     display: inline-block;
     max-width: calc(100% - 32px);
     min-height: 44px;

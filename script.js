@@ -1,5 +1,10 @@
 "use strict";
 
+// Open external links in a new tab
+document.querySelectorAll('a[href^="http"]').forEach(link => {
+  link.target = "_blank";
+});
+
 // Navigation and scroll progress
 const pageHeader = document.querySelector(".header");
 const scrollProgress = document.getElementById("scroll-progress");
@@ -21,13 +26,7 @@ function updateActiveNavigation() {
 
   let activeIndex = 0;
   navigationItems.forEach(({ section }, index) => {
-    const bounds = section.getBoundingClientRect();
-    const nested = navigationItems.some(({ section: parent }) =>
-      parent !== section && parent.contains(section)
-    );
-    if (bounds.top <= offset && (!nested || bounds.bottom > offset)) {
-      activeIndex = index;
-    }
+    if (section.getBoundingClientRect().top <= offset) activeIndex = index;
   });
 
   navigationItems.forEach(({ link }, index) => {
@@ -109,52 +108,40 @@ bindDisclosure(".appointments-toggle", ".appointment-details", {
 });
 bindDisclosure(".past-toggle", "#pastlist");
 
-// Publication filtering and alternating row backgrounds
+// Publication filtering by grant (row striping is done in CSS)
 const publicationLinks = document.querySelectorAll("[data-publication-filter]");
-const grantCategories = [...new Set(
-  Array.from(publicationLinks, link => link.dataset.publicationFilter)
-)].filter(category => category !== "all");
+const publications = document.querySelectorAll(".publication-list > li");
+const publicationMenu = document.querySelector(".headallpub");
+const selectedHeading = document.querySelector(".publication-selected");
+const selectedGrant = document.querySelector(".selected-grant");
 
-const publicationCategories = ["allpub", ...grantCategories];
-const publications = document.querySelectorAll(
-  "#nav-publications > p:is(" +
-  publicationCategories.map(category => "." + category).join(", ") +
-  ")"
-);
-const publicationHeadings = document.querySelectorAll(
-  "#nav-publications > p:is(" +
-  publicationCategories.map(category => ".head" + category).join(", ") +
-  ")"
-);
+// Number the full list from the bottom up (filtering keeps these numbers) and
+// add each grant's icon, copied from the grant menu.
+publications.forEach((publication, index) => {
+  const icons = (publication.dataset.grants || "").split(" ").filter(Boolean)
+    .map(grant => document.querySelector(`[data-publication-filter="${grant}"] img`))
+    .filter(Boolean)
+    .flatMap(icon => [" ", icon.cloneNode()]);
+  publication.prepend(`(${publications.length - index})`, ...icons);
+});
 
-function updatePublicationStriping() {
-  let visibleIndex = 0;
-  publications.forEach(publication => {
-    const striped = !publication.hidden && visibleIndex++ % 2 !== 0;
-    publication.classList.toggle("publication-striped", striped);
-  });
-}
-
-function filterPublications(category) {
-  const showAll = category === "all";
-  const headingClass = "head" + (showAll ? "allpub" : category);
+function filterPublications(link) {
+  const grant = link.dataset.publicationFilter;
+  const showAll = grant === "all";
 
   setVisibility(publications, publication =>
-    showAll || publication.classList.contains(category)
-  );
-  setVisibility(publicationHeadings, heading =>
-    heading.classList.contains(headingClass)
+    showAll || (publication.dataset.grants || "").split(" ").includes(grant)
   );
 
-  updatePublicationStriping();
+  publicationMenu.hidden = !showAll;
+  selectedHeading.hidden = showAll;
+  if (!showAll) selectedGrant.innerHTML = link.innerHTML;
+
   scheduleLayoutUpdate();
 }
 
 publicationLinks.forEach(link => {
-  link.addEventListener("click", () => {
-    filterPublications(link.dataset.publicationFilter);
-  });
+  link.addEventListener("click", () => filterPublications(link));
 });
 
-updatePublicationStriping();
 updateLayout();
